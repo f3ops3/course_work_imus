@@ -1,0 +1,36 @@
+digraph G {
+  graph [label="A — повернення до вибору наступної події з календаря", labelloc=b, fontsize=12, fontname="Liberation Serif", nodesep=0.35, ranksep=0.32, dpi=200];
+  node [fontname="Liberation Serif", fontsize=13, shape=box, style="rounded", width=2.2];
+  edge [fontname="Liberation Serif", fontsize=12, arrowsize=0.7];
+  start [label="Початок", shape=ellipse];
+  init [label="Ініціалізація: t = 0, канали вільні, черги порожні;\nзапланувати перше надходження кожного класу k", shape=box, style=""];
+  pick [label="Вибрати з календаря подію з найменшим часом t_e;\nнакопичити інтеграли Lq, L за [t, t_e]; t = t_e", style=""];
+  tend [label="t > T_mod ?", shape=diamond, width=1.6];
+  fin [label="Обчислити оцінки W, Wq, Lq,\nпереривань, завантаження", style=""];
+  stop [label="Кінець", shape=ellipse];
+  type [label="Тип події?", shape=diamond, width=1.6];
+  a1 [label="Створити заявку класу k;\nзгенерувати час обслуговування;\nзапланувати наступне надходження класу k", style=""];
+  a2 [label="Є вільний\nканал?", shape=diamond, width=1.6];
+  a3 [label="Знайти в каналах заявку\nнайнижчого класу j\n(найпізніший початок)", style=""];
+  a4 [label="j > k ?", shape=diamond, width=1.2];
+  a5 [label="Витіснення: залишок = залишок − (t − t_start);\nn_int += 1; анулювати подію завершення;\nзаявку j — на початок черги j", style=""];
+  a6 [label="Заявку k —\nу кінець черги k", style=""];
+  st [label="Почати обслуговування:\nWq += t − t_enq; t_start = t;\nзапланувати завершення через залишок", style=""];
+  d1 [label="Подія\nактуальна?", shape=diamond, width=1.6];
+  d2 [label="Звільнити канал; якщо t_arr ≥ T_warm —\nзаписати W, Wq, n_int заявки", style=""];
+  d3 [label="Є непорожня\nчерга?", shape=diamond, width=1.6];
+  d4 [label="Взяти першу заявку з черги\nнайвищого пріоритету", style=""];
+  start -> init -> pick -> tend;
+  tend -> fin [label=" так"]; fin -> stop;
+  tend -> type [label=" ні"];
+  type -> a1 [label="надходження"];
+  type -> d1 [label="завершення"];
+  a1 -> a2; a2 -> st [label=" так"]; a2 -> a3 [label=" ні"]; a3 -> a4;
+  a4 -> a5 [label=" так"]; a4 -> a6 [label=" ні"]; a5 -> st;
+  d1 -> d2 [label=" так"]; d2 -> d3; d3 -> d4 [label=" так"]; d4 -> st;
+  node [shape=circle, width=0.35, fixedsize=true, label="A", fontsize=12];
+  c0; c1; c2; c3; c4;
+  c0 -> pick;
+  {rank=same; init; c0}
+  st -> c1; a6 -> c2; d1 -> c3 [label=" ні"]; d3 -> c4 [label=" ні"];
+}
